@@ -45,9 +45,6 @@ public class ResourceObserver;
    <br><span style="color:green">正例</span>：CacheServiceImpl实现CacheService接口。<br>
    2） 【推荐】 如果是形容能力的接口名称，取对应的形容词为接口名（通常是–able的形式）。
    <br><span style="color:green">正例</span>：AbstractTranslator实现 Translatable。 
-15. 【参考】枚举类名建议带上Enum后缀，枚举成员名称需要全大写，单词间用下划线隔开。 
-<br><span style="color:orange">说明</span>：枚举其实就是特殊的常量类，且构造方法被默认强制是私有。 
-<br><span style="color:green">正例</span>：枚举名字为ProcessStatusEnum的成员名称：SUCCESS / UNKNOWN_REASON。 
 16. 【参考】各层命名规约：  
   A) Service/DAO层方法命名规约<br>
    1） 获取单个对象的方法用get作前缀。
@@ -75,18 +72,7 @@ cache.put(key, value);
 3. 【推荐】不要使用一个常量类维护所有常量，按常量功能进行归类，分开维护。 
 <br><span style="color:orange">说明</span>：大而全的常量类，非得使用查找功能才能定位到修改的常量，不利于理解和维护。 
 <br><span style="color:green">正例</span>：缓存相关常量放在类CacheConsts下；系统配置相关常量放在类ConfigConsts下。 
-4. 【推荐】常量的复用层次有五层：跨应用共享常量、应用内共享常量、子工程内共享常量、包内共享常量、类内共享常量。  
-1） 跨应用共享常量：放置在二方库中，通常是client.jar中的constant目录下。
-2） 应用内共享常量：放置在一方库中，通常是子模块中的constant目录下。
-<br><span style="color:red">反例</span>：易懂变量也要统一定义成应用内共享常量，两位攻城师在两个类中分别定义了表示“是”的变量：
-```
-    类A中：public static final String YES = "yes";
-    类B中：public static final String YES = "y";
-    A.YES.equals(B.YES) 预期是true，但实际返回为false，导致线上问题。
-```
-3） 子工程内部共享常量：即在当前子工程的constant目录下。  
-4） 包内共享常量：即在当前包下单独的constant目录下。  
-5） 类内共享常量：直接在类内部private static final定义。 
+
 5. 【推荐】如果变量值仅在一个固定范围内变化用enum类型来定义。 说明：如果存在名称之外的延伸属性使用enum类型，下面正例中的数字就是延伸信息，表示一年中的第几个季节。 
  <br><span style="color:green">正例</span>： 
 ```
@@ -183,6 +169,7 @@ float c = 5F;
 StringBuffer sb = new StringBuffer();
 ```
 <span style="color:orange">说明</span>：增加sb这个变量，如果需要对齐，则给a、b、c都要增加几个空格，在变量比较多的情况下，是非常累赘的事情。 
+
 11. 【推荐】不同逻辑、不同语义、不同业务的代码之间插入一个空行分隔开来以提升可读性。 
 <br><span style="color:orange">说明</span>：没有必要插入**多个空行**进行隔开。 
 
@@ -197,7 +184,7 @@ StringBuffer sb = new StringBuffer();
 ```
 public User getUsers(String type, Integer... ids) {...} 
 ```
-4. 【强制】外部正在调用或者二方库依赖的接口，不允许修改方法签名，避免对接口调用方产生影响。接口过时必须加`@Deprecated`注解，并清晰地说明采用的新接口或者新服务是什么。 
+ 
 5. 【强制】不能使用过时的类或方法。 
 <br><span style="color:orange">说明</span>：java.net.URLDecoder 中的方法decode(String encodeStr) 这个方法已经过时，应该使用双参数decode(String source, String encode)。接口提供方既然明确是过时接口，那么有义务同时提供新的接口；作为调用方来说，有义务去考证过时方法的新实现是什么。 
 6. 【强制】Object的equals方法容易抛空指针异常，应使用常量或确定有值的对象来调用equals。
@@ -254,18 +241,7 @@ String[] ary = str.split(",");
 <br>3） 不允许被重写的方法，如：POJO类的setter方法。
 <br>4） 不允许运行过程中重新赋值的局部变量。
 <br>5） 避免上下文重复使用一个变量，使用final描述可以强制重新定义一个变量，方便更好地进行重构。 
-19. 【推荐】慎用Object的clone方法来拷贝对象。 
-<br><span style="color:orange">说明</span>：对象的clone方法默认是浅拷贝，若想实现深拷贝需要重写clone方法实现属性对象的拷贝。 
-20. 【推荐】类成员与方法访问控制从严：
-<br>1） 如果不允许外部直接通过new来创建对象，那么构造方法必须是private。
-<br>2） 工具类不允许有public或default构造方法。
-<br>3） 类非static成员变量并且与子类共享，必须是protected。
-<br>4） 类非static成员变量并且仅在本类使用，必须是private。
-<br>5） 类static成员变量如果仅在本类使用，必须是private。
-<br>6） 若是static成员变量，必须考虑是否为final。
-<br>7） 类成员方法只供类内部调用，必须是private。
-<br>8） 类成员方法只对继承类公开，那么限制为protected。 
-<br><span style="color:orange">说明</span>：任何类、方法、参数、变量，严控访问范围。过于宽泛的访问范围，不利于模块解耦。思考：如果是一个private的方法，想删除就删除，可是一个public的service成员方法或成员变量，删除一下，不得手心冒点汗吗？变量像自己的小孩，尽量在自己的视线内，变量作用域太大，无限制的到处跑，那么你会担心的。 
+
 
 ## (七) 控制语句 
 1. 【强制】在一个switch块内，每个case要么通过break/return等来终止，要么注释说明程序将继续执行到哪一个case为止；在一个switch块内，都必须包含一个default语句并且放在最后，即使空代码。 
@@ -274,30 +250,7 @@ String[] ary = str.split(",");
 3. 【强制】在高并发场景中，避免使用”等于”判断作为中断或退出的条件。 
 <br><span style="color:orange">说明</span>：如果并发控制没有处理好，容易产生等值判断被“击穿”的情况，使用大于或小于的区间判断条件来代替。  
 <br><span style="color:red">反例</span>：判断剩余奖品数量等于0时，终止发放奖品，但因为并发处理错误导致奖品数量瞬间变成了负数，这样的话，活动无法终止。 
-4. 【推荐】表达异常的分支时，少用if-else方式，这种方式可以改写成： 
-```
-    if (condition) {              
-      ...              
-      return obj;    
-    }   
-    // 接着写else的业务逻辑代码; 
-```
-<br><span style="color:orange">说明</span>：如果非得使用if()...else if()...else...方式表达逻辑，【强制】避免后续代码维护困难，请勿超过3层。
-<br><span style="color:green">正例</span>：超过3层的 if-else 的逻辑判断代码可以使用卫语句、策略模式、状态模式等来实现，其中卫语句示例如下： 
-```
-public void today() {      
-  if (isBusy()) {   
-      System.out.println(“change time.”);            
-      return; 
-  }       
-  if (isFree()) {  
-      System.out.println(“go to travel.”);             
-      return;     
-  }  
-  System.out.println(“stay at home to learn Alibaba Java Coding Guidelines.”);      
-  return; 
-  } 
-```
+
 5. 【推荐】除常用方法（如getXxx/isXxx）等外，不要在条件判断中执行其它复杂的语句，将复杂逻辑判断的结果赋值给一个有意义的布尔变量名，以提高可读性。 
 <br><span style="color:orange">说明</span>：很多if语句内的逻辑相当复杂，阅读者需要分析条件表达式的最终结果，才能明确什么样的条件执行什么样的语句，那么，如果阅读者分析逻辑表达式错误呢？ <br><span style="color:green">正例</span>： 
 ```
@@ -317,17 +270,6 @@ if ((file.open(fileName, "w") != null) && (...) || (...)) {
 <br><span style="color:orange">说明</span>：取反逻辑不利于快速理解，并且取反逻辑写法必然存在对应的正向逻辑写法。 
 <br><span style="color:green">正例</span>：使用if (x < 628) 来表达 x 小于628。
 <br><span style="color:red">反例</span>：使用if (!(x >= 628)) 来表达 x 小于628。
-8. 【推荐】接口入参保护，这种场景常见的是用作批量操作的接口。 
-9. 【参考】下列情形，需要进行参数校验：  
-1） 调用频次低的方法。  
-2） 执行时间开销很大的方法。此情形中，参数校验时间几乎可以忽略不计，但如果因为参数错误导致中间执行回退，或者错误，那得不偿失。  
-3） 需要极高稳定性和可用性的方法。  
-4） 对外提供的开放接口，不管是RPC/API/HTTP接口。  
-5） 敏感权限入口。 
-10. 【参考】下列情形，不需要进行参数校验：
-<br>1） 极有可能被循环调用的方法。但在方法说明里必须注明外部参数检查要求。
-<br>2） 底层调用频度比较高的方法。毕竟是像纯净水过滤的最后一道，参数错误不太可能到底层才会暴露问题。一般DAO层与Service层都在同一个应用中，部署在同一台服务器中，所以DAO的参数校验，可以省略。
-<br>3） 被声明成private只会被自己代码所调用的方法，如果能够确定调用方法的代码传入参数已经做过检查或者肯定不会有问题，此时可以不校验参数。
 
 # 五、MySQL数据库
 ## (一) 建表规约
@@ -344,17 +286,13 @@ if ((file.open(fileName, "w") != null) && (...) || (...)) {
 <br><span style="color:orange">说明</span>：float和double在存储的时候，存在精度损失的问题，很可能在值的比较时，得到不正确的结果。如果存储的数据范围超过decimal的范围，建议将数据拆成整数和小数分开存储。 
 7. 【强制】如果存储的字符串长度几乎相等，使用char定长字符串类型。 
 8. 【强制】varchar是可变长字符串，不预先分配存储空间，长度不要超过5000，如果存储长度大于此值，定义字段类型为text，独立出来一张表，用主键来对应，避免影响其它字段索引效率。 
-9. 【强制】表必备三字段：id, gmt_create, gmt_modified。 
-<br><span style="color:orange">说明</span>：其中id必为主键，类型为unsigned bigint、单表时自增、步长为1。gmt_create, gmt_modified的类型均为datetime类型，前者现在时表示主动创建，后者过去分词表示被动更新。 
 10. 【推荐】表的命名最好是加上“业务名称_表的作用”。 
 <br><span style="color:green">正例</span>：alipay_task / force_project / trade_config 
-11. 【推荐】库名与应用名称尽量一致。 
-12. 【推荐】如果修改字段含义或对字段表示的状态追加时，需要及时更新字段注释。 
+
 13. 【推荐】字段允许适当冗余，以提高查询性能，但必须考虑数据一致。冗余字段应遵循：  
 1）不是频繁修改的字段。  
 2）不是varchar超长字段，更不能是text字段。
  <br><span style="color:green">正例</span>：商品类目名称使用频率高，字段长度短，名称基本一成不变，可在相关联的表中冗余存储类目名称，避免关联查询。 
-14. 【推荐】单表行数超过500万行或者单表容量超过2GB，才推荐进行分库分表。 <br><span style="color:orange">说明</span>：如果预计三年后的数据量根本达不到这个级别，请不要在创建表时就分库分表。 
 15. 【参考】合适的字符存储长度，不但节约数据库表空间、节约索引存储，更重要的是提升检索速度。 <br><span style="color:green">正例</span>：如下表，其中无符号值可以避免误存负数，且扩大了表示范围。 
 
 | 对象  | 年龄区间 | 类型  | 字节  |
@@ -375,25 +313,19 @@ if ((file.open(fileName, "w") != null) && (...) || (...)) {
 1） `NULL<>NULL`的返回结果是NULL，而不是`false`。  
 2） `NULL=NULL`的返回结果是NULL，而不是`true`。  
 3） `NULL<>1`的返回结果是NULL，而不是`true`。 
-5. 【强制】 在代码中写分页查询逻辑时，若count为0应直接返回，避免执行后面的分页语句。 
-6. 【强制】不得使用外键与级联，一切外键概念必须在应用层解决。 
-<br><span style="color:orange">说明</span>：以学生和成绩的关系为例，学生表中的student_id是主键，那么成绩表中的student_id则为外键。如果更新学生表中的student_id，同时触发成绩表中的student_id更新，即为级联更新。外键与级联更新适用于单机低并发，不适合分布式、高并发集群；级联更新是强阻塞，存在数据库更新风暴的风险；外键影响数据库的插入速度。 
-7. 【强制】禁止使用存储过程，存储过程难以调试和扩展，更没有移植性。 
+5. 【强制】 在代码中写分页查询逻辑时，若count为0应直接返回，避免执行后面的分页语句。
 8. 【强制】数据订正（特别是删除、修改记录操作）时，要先select，避免出现误删除，确认无误才能执行更新语句。 
-9. 【推荐】in操作能避免则避免，若实在避免不了，需要仔细评估in后边的集合元素数量，控制在1000个之内。 
 10. 【参考】如果有全球化需要，所有的字符存储与表示，均以utf-8编码，注意字符统计函数的区别。 
 <br><span style="color:orange">说明</span>：
 <pre>SELECT LENGTH("轻松工作")； 返回为12
 SELECT CHARACTER_LENGTH("轻松工作")； 返回为4</pre>
 如果需要存储表情，那么选择utf8mb4来进行存储，注意它与utf-8编码的区别。 
-11. 【参考】 TRUNCATE TABLE 比 DELETE 速度快，且使用的系统和事务日志资源少，但TRUNCATE无事务且不触发trigger，有可能造成事故，故不建议在开发代码中使用此语句。 
-<br><span style="color:orange">说明</span>：TRUNCATE TABLE 在功能上与不带 WHERE 子句的 DELETE 语句相同。 
 
 # 六、工程结构
 ## (一) 应用分层 
 
 1. 【推荐】图中默认上层依赖于下层，箭头关系表示可直接依赖，如：开放接口层可以依赖于Web层，也可以直接依赖于Service层，依此类推：
- ![应用分层](../images/alibabaLevel.png)
+ ![应用分层](https://github.com/alibaba/p3c/blob/master/p3c-gitbook/images/alibabaLevel.png)
  - 开放接口层：可直接封装Service方法暴露成RPC接口；通过Web封装成http接口；进行网关安全控制、流量控制等。 
  - 终端显示层：各个端的模板渲染并执行显示的层。当前主要是velocity渲染，JS渲染，JSP渲染，移动端展示等。 
  - Web层：主要是对访问控制进行转发，各类基本参数校验，或者不复用的业务简单处理等。 
@@ -404,8 +336,6 @@ SELECT CHARACTER_LENGTH("轻松工作")； 返回为4</pre>
  <br>3） 与DAO层交互，对多个DAO的组合复用。
  - DAO层：数据访问层，与底层MySQL、Oracle、Hbase等进行数据交互。 
  - 外部接口或第三方平台：包括其它部门RPC开放接口，基础平台，其它公司的HTTP接口。
-
-2. 【参考】（分层异常处理规约）在DAO层，产生的异常类型有很多，无法用细粒度的异常进行catch，使用catch(Exception e)方式，并throw new DAOException(e)，不需要打印日志，因为日志在Manager/Service层一定需要捕获并打印到日志文件中去，如果同台服务器再打日志，浪费性能和存储。在Service层出现异常时，必须记录出错日志到磁盘，尽可能带上参数信息，相当于保护案发现场。如果Manager层与Service同机部署，日志方式与DAO层处理一致，如果是单独部署，则采用与Service一致的处理方式。Web层绝不应该继续往上抛异常，因为已经处于顶层，如果意识到这个异常将导致页面无法正常渲染，那么就应该跳转到友好错误页面，加上用户容易理解的错误提示信息。开放接口层要将异常处理成错误码和错误信息方式返回。
 
 3. 【参考】分层领域模型规约：
   - DO（Data Object）：与数据库表结构一一对应，通过DAO层向上传输数据源对象。
